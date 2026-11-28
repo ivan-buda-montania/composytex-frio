@@ -71,15 +71,13 @@ plan() {
 }
 
 apply() {
-  local type
-  type=$(aws cloudformation describe-change-set --stack-name "$STACK" --change-set-name "$CHANGE_SET" \
-    --query ChangeSetType --output text 2>/dev/null) || { echo "No plan to apply. Run: infra/deploy.sh plan $TARGET" >&2; exit 1; }
+  aws cloudformation describe-change-set --stack-name "$STACK" --change-set-name "$CHANGE_SET" >/dev/null 2>&1 ||
+    { echo "No plan to apply. Run: infra/deploy.sh plan $TARGET" >&2; exit 1; }
+  # A stack that only has a pending change set is still in REVIEW_IN_PROGRESS: this apply creates it.
+  local wait=stack-update-complete
+  [[ $(stack_status "$STACK") == REVIEW_IN_PROGRESS ]] && wait=stack-create-complete
   aws cloudformation execute-change-set --stack-name "$STACK" --change-set-name "$CHANGE_SET"
-  if [[ $type == CREATE ]]; then
-    aws cloudformation wait stack-create-complete --stack-name "$STACK"
-  else
-    aws cloudformation wait stack-update-complete --stack-name "$STACK"
-  fi
+  aws cloudformation wait "$wait" --stack-name "$STACK"
   aws cloudformation describe-stacks --stack-name "$STACK" --query 'Stacks[0].Outputs' --output table
 }
 
