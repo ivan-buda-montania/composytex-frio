@@ -42,6 +42,32 @@ test.describe('page', () => {
   })
 })
 
+test.describe('privacy notice', () => {
+  test('is a static page with the responsible party, purpose and retention', async ({ page, request }) => {
+    const html = await (await request.get('/aviso-de-privacidad.html')).text()
+    expect(html).not.toContain('<script type="module"')
+    expect(html).toContain(
+      '<link rel="canonical" href="https://frio.composytex.com/aviso-de-privacidad.html"',
+    )
+    await page.goto('/aviso-de-privacidad.html')
+    await expect(page).toHaveTitle('Aviso de privacidad · Composytex')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aviso de privacidad')
+    await expect(page.getByText(/Composytex SAS de CV/)).toBeVisible()
+    await expect(page.getByText(/Sur 23 486, Leyes de Reforma 2da Secc, Iztapalapa, 09310/)).toBeVisible()
+    await expect(page.getByText(/durante dos años a partir de tu registro/)).toBeVisible()
+    await expect(page.locator('time')).toHaveText('27 de noviembre de 2026')
+  })
+
+  test('both forms link to it from the consent checkbox, in a new tab', async ({ page }) => {
+    await page.goto('/')
+    for (const id of ['hero', 'pilot']) {
+      const link = page.locator(`#form-${id}`).getByRole('link', { name: 'Aviso de privacidad' })
+      await expect(link).toHaveAttribute('href', '/aviso-de-privacidad.html')
+      await expect(link).toHaveAttribute('target', '_blank')
+    }
+  })
+})
+
 test.describe('accessibility (WCAG 2.1 AA)', () => {
   test('desktop', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -59,6 +85,12 @@ test.describe('accessibility (WCAG 2.1 AA)', () => {
 
   test('404 page', async ({ page }) => {
     await page.goto('/404.html')
+    await expectNoA11yViolations(page)
+  })
+
+  test('privacy notice', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/aviso-de-privacidad.html')
     await expectNoA11yViolations(page)
   })
 

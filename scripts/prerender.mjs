@@ -1,12 +1,13 @@
 // Runs after `vite build` and the SSR build: writes the rendered landing into dist/index.html, adds font
-// preloads, and creates dist/404.html (no JavaScript, not indexed).
+// preloads, and creates the static pages without JavaScript: 404.html (not indexed) and
+// aviso-de-privacidad.html.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DIST = 'dist'
 const SSR = 'dist-ssr'
-const { renderApp, renderNotFound, content, privacyNoticeUrl } = await import(
+const { renderApp, renderNotFound, renderPrivacyNotice, content, site, privacyNoticeUrl } = await import(
   new URL(`../${SSR}/entry-server.js`, import.meta.url)
 )
 
@@ -25,15 +26,31 @@ const fill = (html, app) => html.replace('<!--preload-->', preload).replace('<!-
 
 writeFileSync(join(DIST, 'index.html'), fill(template, renderApp()))
 
-const notFound = fill(template, renderNotFound())
-  .replace(/<title>[^<]*<\/title>/, `<title>${content.notFound.title} · Composytex</title>`)
-  .replace(/\s*<link rel="canonical"[^>]*>/, '')
-  .replace(/\s*<meta property="og:[^>]*>/g, '')
-  .replace(/\s*<meta name="twitter:[^>]*>/g, '')
-  .replace('<meta name="viewport"', '<meta name="robots" content="noindex" />\n    <meta name="viewport"')
-  .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
-  .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+// Same head and stylesheet as the landing, without the app bundle or the landing's social metadata.
+function staticPage(app, { title, canonical }) {
+  const html = fill(template, app).replace(/<title>[^<]*<\/title>/, `<title>${title} · Composytex</title>`)
+  return (
+    canonical
+      ? html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${canonical}"`)
+      : html.replace(/\s*<link rel="canonical"[^>]*>/, '')
+  )
+    .replace(/\s*<meta property="og:[^>]*>/g, '')
+    .replace(/\s*<meta name="twitter:[^>]*>/g, '')
+    .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+}
+
+const notFound = staticPage(renderNotFound(), { title: content.notFound.title, canonical: null }).replace(
+  '<meta name="viewport"',
+  '<meta name="robots" content="noindex" />\n    <meta name="viewport"',
+)
 writeFileSync(join(DIST, '404.html'), notFound)
+
+const privacy = staticPage(renderPrivacyNotice(), {
+  title: content.privacy.title,
+  canonical: `${site.url}${privacyNoticeUrl}`,
+})
+writeFileSync(join(DIST, privacyNoticeUrl.replace(/^\//, '')), privacy)
 
 rmSync(SSR, { recursive: true, force: true })
 
@@ -46,4 +63,6 @@ if (!privacyNoticeUrl)
   console.warn('prerender: privacyNoticeUrl is empty; the consent label has no link yet.')
 if (!process.env.VITE_API_URL)
   console.warn('prerender: VITE_API_URL is not set; the form posts to /api (local mock only).')
-console.log(`prerender: index.html and 404.html written; inline script hashes ${hashes.join(' ')}`)
+console.log(
+  `prerender: index.html, 404.html and ${privacyNoticeUrl.slice(1)} written; inline script hashes ${hashes.join(' ')}`,
+)

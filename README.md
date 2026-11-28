@@ -26,8 +26,9 @@ Todos los textos están en [`src/content/es-MX.ts`](src/content/es-MX.ts). Los c
 los acomodan. Los textos marcados `NEW` no venían en el mockup (consentimiento, estados del
 formulario, página 404).
 
-`privacyNoticeUrl` (mismo archivo) es la URL del aviso de privacidad. **Está vacía**: mientras no se
-publique el aviso, la casilla de consentimiento muestra el texto sin enlace y el build lo advierte.
+El aviso de privacidad (`content.privacy`, mismo archivo) se publica en `/aviso-de-privacidad.html` y la
+casilla de consentimiento enlaza a él. Si cambias su texto, cambia también `privacyNoticeUpdated`: cada
+registro guarda esa fecha como constancia de la versión que aceptó la persona.
 
 ## Probar
 

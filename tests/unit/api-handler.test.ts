@@ -1,6 +1,12 @@
 import type { APIGatewayProxyEventV2 } from 'aws-lambda'
 import { describe, expect, it, vi } from 'vitest'
-import { clientKey, createHandler, notificationEmail, type Deps } from '../../infra/api/src/handler'
+import {
+  clientKey,
+  createHandler,
+  expiresAt,
+  notificationEmail,
+  type Deps,
+} from '../../infra/api/src/handler'
 
 const NOW = new Date('2026-11-28T01:30:00Z')
 
@@ -34,7 +40,9 @@ describe('registration handler', () => {
       source: 'piloto',
       createdAt: NOW.toISOString(),
       consentText: 'Acepto el Aviso de privacidad.',
-      privacyNoticeUrl: expect.any(String),
+      privacyNoticeUrl: 'https://frio.composytex.com/aviso-de-privacidad.html',
+      privacyNoticeVersion: '2026-11-27',
+      expiresAt: Date.UTC(2028, 10, 28, 1, 30) / 1000,
     })
     expect(deps.notify).toHaveBeenCalledTimes(1)
   })
@@ -99,6 +107,10 @@ describe('registration handler', () => {
     expect(res.body).toBe('{"ok":false,"error":"internal"}')
   })
 
+  it('expires registrations two years after they are made, as the privacy notice says', () => {
+    expect(expiresAt(new Date('2026-02-28T12:00:00Z'))).toBe(Date.UTC(2028, 1, 28, 12) / 1000)
+  })
+
   it('writes the notification in Mexico City time', () => {
     const mail = notificationEmail({
       email: 'ana@laboratorio.mx',
@@ -106,6 +118,8 @@ describe('registration handler', () => {
       createdAt: NOW.toISOString(),
       consentText: '',
       privacyNoticeUrl: '',
+      privacyNoticeVersion: '',
+      expiresAt: 0,
     })
     expect(mail.subject).toBe('Nuevo registro al piloto de cadena fría: ana@laboratorio.mx')
     expect(mail.text).toContain('Sección: Inicio')

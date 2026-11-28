@@ -110,6 +110,13 @@ describe('SignupForm', () => {
     await waitFor(() => expect(submit).toHaveTextContent('Asegura tu lugar en el piloto'))
   })
 
+  it('links the consent label to the privacy notice in a new tab', () => {
+    render(<SignupForm id="pilot" source="piloto" />)
+    const link = screen.getByRole('link', { name: 'Aviso de privacidad' })
+    expect(link).toHaveAttribute('href', '/aviso-de-privacidad.html')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
   it('hides the honeypot from people and assistive technology', () => {
     const { container } = render(<SignupForm id="pilot" source="piloto" />)
     const honeypot = container.querySelector('input[name="website"]')!

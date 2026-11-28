@@ -3,7 +3,7 @@
 // and a notification for new registrations.
 import { createHash } from 'node:crypto'
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda'
-import { content, privacyNoticeUrl } from '../../../src/content/es-MX'
+import { content, privacyNoticeUpdated, privacyNoticeUrl, site } from '../../../src/content/es-MX'
 import { validateEmail } from '../../../src/lib/email'
 
 export const SOURCES = ['inicio', 'piloto'] as const
@@ -13,9 +13,12 @@ export interface Registration {
   email: string
   source: Source
   createdAt: string
-  /** Exact consent label the visitor checked, and the notice it pointed to: evidence of consent. */
+  /** Exact consent label the visitor checked, and the notice version it pointed to: evidence of consent. */
   consentText: string
   privacyNoticeUrl: string
+  privacyNoticeVersion: string
+  /** Epoch seconds when DynamoDB deletes the item (the notice promises two years). */
+  expiresAt: number
 }
 
 export interface Deps {
@@ -31,6 +34,14 @@ const MAX_BODY_BYTES = 2048
 // Bots tend to submit right after load; people need time to type, tick the consent and click.
 const MIN_ELAPSED_MS = 800
 const CONSENT_TEXT = `${content.form.consentBefore}${content.form.consentLink}${content.form.consentAfter}`
+// The privacy notice promises deletion two years after registering.
+export const RETENTION_YEARS = 2
+
+export function expiresAt(createdAt: Date): number {
+  const end = new Date(createdAt)
+  end.setUTCFullYear(end.getUTCFullYear() + RETENTION_YEARS)
+  return Math.floor(end.getTime() / 1000)
+}
 
 type Body = Record<string, unknown>
 
@@ -91,7 +102,9 @@ export function createHandler(deps: Deps) {
         source: data.source,
         createdAt: now.toISOString(),
         consentText: CONSENT_TEXT,
-        privacyNoticeUrl,
+        privacyNoticeUrl: `${site.url}${privacyNoticeUrl}`,
+        privacyNoticeVersion: privacyNoticeUpdated,
+        expiresAt: expiresAt(now),
       }
       const isNew = await deps.saveRegistration(registration)
       if (isNew) {
