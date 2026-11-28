@@ -1,0 +1,72 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  frio.composytex.com CI/CD - IAM role GitHub Actions assumes through OIDC to publish the site. It can only
+  write to the site bucket and invalidate its distribution; no AWS keys live in GitHub.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  # GitHub's immutable OIDC subject (owner@id/repo@id): survives renames and can't be claimed by a
+  # recreated repo. Check with: gh api repos/ivan-buda-montania/composytex-frio/actions/oidc/customization/sub
+  GitHubSubjectPrefix:
+    Type: String
+    Default: repo:ivan-buda-montania@257895885/composytex-frio@1475079433
+    AllowedPattern: '^repo:[^:]+$'
+  # Only jobs in this GitHub environment can assume the role; the environment only accepts main.
+  GitHubEnvironment:
+    Type: String
+    Default: production
+    AllowedPattern: '^[A-Za-z0-9_.-]+$'
+  SiteStackName:
+    Type: String
+    Default: composytex-frio-site
+    AllowedPattern: '^[A-Za-z][A-Za-z0-9-]*$'
+
+Resources:
+  # Reuses the account's existing GitHub OIDC provider (shared with the composytex-website repo).
+  # Name is fixed because .github/workflows/deploy.yml references it.
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: composytex-frio-github-deploy
+      Description: GitHub Actions (composytex-frio, production environment) publishes frio.composytex.com
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub ${GitHubSubjectPrefix}:environment:${GitHubEnvironment}
+      Policies:
+        - PolicyName: publish-site
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # aws s3 sync --delete lists the bucket, uploads changes and removes stale files.
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub
+                  - arn:${AWS::Partition}:s3:::${Bucket}
+                  - Bucket: { 'Fn::ImportValue': !Sub '${SiteStackName}-BucketName' }
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub
+                  - arn:${AWS::Partition}:s3:::${Bucket}/*
+                  - Bucket: { 'Fn::ImportValue': !Sub '${SiteStackName}-BucketName' }
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub
+                  - arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}
+                  - DistributionId: { 'Fn::ImportValue': !Sub '${SiteStackName}-DistributionId' }
+
+Outputs:
+  GitHubDeployRoleArn:
+    Description: Role the deploy workflow assumes (DEPLOY_ROLE in .github/workflows/deploy.yml)
+    Value: !GetAtt GitHubDeployRole.Arn

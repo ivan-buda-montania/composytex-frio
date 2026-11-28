@@ -87,4 +87,4 @@ jobs:
           python-version: '3.12'
 
       - run: pip install 'cfn-lint>=1,<2'
-      - run: cfn-lint infra/site.yaml infra/api/template.yaml
+      - run: cfn-lint infra/site.yaml infra/api/template.yaml infra/github-actions.yaml
