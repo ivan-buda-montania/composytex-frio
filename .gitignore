@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+
+# test and audit output
+test-results/
+playwright-report/
+.lighthouseci/
+tests/visual/output/
+
+# SAM build output
+infra/**/.aws-sam/
+
+# logs
+*.log
+npm-debug.log*
+
+# env files
+.env
+.env.*
+!.env.example
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store

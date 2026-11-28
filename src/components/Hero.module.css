@@ -1,0 +1,68 @@
+.hero {
+  padding: calc(var(--header-h) + 64px) 0 150px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--white) 0%, var(--soft-2) 100%);
+}
+.motifs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.2fr);
+  gap: 32px;
+  align-items: center;
+  position: relative;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.pill {
+  align-self: flex-start;
+}
+.title {
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.title span {
+  color: var(--blue);
+}
+.lead {
+  max-width: 560px;
+}
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.zone svg {
+  width: 20px;
+  height: 20px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.scene {
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding-bottom: 130px;
+  }
+}
+@media (max-width: 680px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 36px);
+  }
+}
