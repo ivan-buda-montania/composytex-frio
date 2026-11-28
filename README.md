@@ -57,9 +57,7 @@ En cada PR, GitHub Actions corre todo esto (`.github/workflows/ci.yml`). Los tre
 
 ## Desplegar y revertir
 
-> La infraestructura (`infra/`) y el despliegue automático se agregan en los siguientes PR. Esta
-> sección se completa con ellos.
+**Infraestructura** (S3, CloudFront, certificado, DNS, API de registros): CloudFormation en `infra/`, con
+`infra/deploy.sh plan|apply`. Ver [`infra/README.md`](infra/README.md), que también explica cómo retirarla.
 
-Plan: S3 privado + CloudFront en la cuenta de AWS de Montania, desplegado con CloudFormation. Cada
-merge a `main` publica el build y verifica el sitio; para revertir, se hace `git revert` del cambio
-y se hace merge, o se vuelve a correr el despliegue sobre un commit anterior.
+**Sitio:** el despliegue automático en cada merge a `main` llega en el siguiente PR (Fase 4).

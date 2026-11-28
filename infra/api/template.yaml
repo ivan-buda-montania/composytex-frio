@@ -1,0 +1,171 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  frio.composytex.com pilot registrations - HTTP API + Lambda that stores institutional emails in
+  DynamoDB and notifies Composytex through SES. Low throttling because the account shares 10 concurrent
+  Lambda executions across all its projects.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: https://frio.composytex.com
+    AllowedPattern: '^https://[a-z0-9.-]+$'
+  NotifyEmail:
+    Type: String
+    Default: direccion@composytex.com
+    AllowedPattern: '^[^@\s]+@[^@\s]+$'
+  # Notifications are sent from this subdomain, verified with DKIM records under it, so the
+  # composytex.com records (Google Workspace mail) stay untouched.
+  SenderDomain:
+    Type: String
+    Default: frio.composytex.com
+    AllowedPattern: '^[a-z0-9.-]+$'
+  SenderLocalPart:
+    Type: String
+    Default: notificaciones
+    AllowedPattern: '^[a-z0-9._-]+$'
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Default: Z04462712D1EAI2BD7QD
+
+Resources:
+  # Personal data (institutional emails, with consent evidence). Never deleted by a stack operation.
+  RegistrationsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: email
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      DeletionProtectionEnabled: true
+
+  # Short-lived counters (hashed client IP + hour); items expire on their own after two hours.
+  RateLimitTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: key
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+  # Browsers on AllowedOrigin only. Account-wide Lambda concurrency is 10 and shared, so the API is
+  # throttled low (a sign-up form needs far less) instead of reserving concurrency.
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+
+  RegistrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Stores pilot registrations from frio.composytex.com and notifies Composytex
+      CodeUri: dist/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables:
+          REGISTRATIONS_TABLE: !Ref RegistrationsTable
+          RATE_LIMIT_TABLE: !Ref RateLimitTable
+          NOTIFY_TO: !Ref NotifyEmail
+          NOTIFY_FROM: !Sub ${SenderLocalPart}@${SenderDomain}
+      Policies:
+        - Statement:
+            # Insert only: the function can't read, list or delete registrations.
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt RegistrationsTable.Arn
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt RateLimitTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${SenderDomain}
+                - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${NotifyEmail}
+              Condition:
+                StringEquals:
+                  ses:FromAddress: !Sub ${SenderLocalPart}@${SenderDomain}
+      Events:
+        Register:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /registros
+
+  RegistrationFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${RegistrationFunction}
+      RetentionInDays: 30
+
+  # Sender identity, verified through DKIM. The three CNAMEs are named <token>._domainkey.<SenderDomain>.
+  SenderIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref SenderDomain
+      DkimSigningAttributes:
+        NextSigningKeyLength: RSA_2048_BIT
+
+  SenderDkimRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - Name: !GetAtt SenderIdentity.DkimDNSTokenName1
+          Type: CNAME
+          TTL: '1800'
+          ResourceRecords: [!GetAtt SenderIdentity.DkimDNSTokenValue1]
+        - Name: !GetAtt SenderIdentity.DkimDNSTokenName2
+          Type: CNAME
+          TTL: '1800'
+          ResourceRecords: [!GetAtt SenderIdentity.DkimDNSTokenValue2]
+        - Name: !GetAtt SenderIdentity.DkimDNSTokenName3
+          Type: CNAME
+          TTL: '1800'
+          ResourceRecords: [!GetAtt SenderIdentity.DkimDNSTokenValue3]
+
+  # While the account is in the SES sandbox, the recipient must be verified too. Creating this identity
+  # makes SES email a confirmation link to NotifyEmail; nothing is sent until it is clicked.
+  RecipientIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref NotifyEmail
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for VITE_API_URL (the form posts to <ApiUrl>/registros)
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  RegistrationsTableName:
+    Description: Table with the pilot registrations
+    Value: !Ref RegistrationsTable

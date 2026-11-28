@@ -74,3 +74,17 @@ jobs:
           name: lighthouse
           path: .lighthouseci/
           retention-days: 14
+
+  infra:
+    # CloudFormation linting (the templates are also validated by CloudFormation when planning)
+    name: infra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install 'cfn-lint>=1,<2'
+      - run: cfn-lint infra/site.yaml infra/api/template.yaml

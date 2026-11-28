@@ -15,6 +15,7 @@ export default defineConfig([
     'playwright-report',
     '.lighthouseci',
     'infra/**/.aws-sam',
+    'infra/**/dist',
   ]),
   {
     files: ['**/*.{js,mjs}'],
@@ -25,6 +26,10 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['infra/**/*.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['tests/**', '*.config.ts', 'src/entry-server.tsx'],
