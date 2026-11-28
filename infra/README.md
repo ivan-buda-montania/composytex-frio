@@ -31,7 +31,12 @@ infra/deploy.sh plan api      # crea un change set y muestra qué cambiaría; no
 infra/deploy.sh apply api     # ejecuta ese mismo change set
 infra/deploy.sh plan site     # la CSP toma la URL de la API del stack anterior
 infra/deploy.sh apply site
+infra/deploy.sh plan github   # rol de OIDC para GitHub Actions (usa los exports del stack del sitio)
+infra/deploy.sh apply github
 ```
+
+El stack `composytex-frio-github` importa `BucketName` y `DistributionId` del stack del sitio: mientras
+exista, esos exports no se pueden cambiar ni borrar (hay que retirar primero el stack de GitHub).
 
 Primera vez, además:
 
@@ -56,11 +61,12 @@ Si cambia el `<script>` en línea de `index.html`, cambia su hash: `npm run buil
 ## Retirar todo
 
 ```bash
+aws cloudformation delete-stack --stack-name composytex-frio-github --profile montania --region us-east-1
 aws cloudformation delete-stack --stack-name composytex-frio-site --profile montania --region us-east-1
 aws cloudformation delete-stack --stack-name composytex-frio-api --profile montania --region us-east-1
 ```
 
-Borra la distribución, los registros DNS, el certificado, el presupuesto, la API, la Lambda y SES. **Se
+Borra el rol de GitHub, la distribución, los registros DNS, el certificado, el presupuesto, la API, la Lambda y SES. **Se
 quedan a propósito** (`DeletionPolicy: Retain`): el bucket del sitio (vacíalo y bórralo a mano) y la tabla
 de registros, que tiene datos personales y protección contra borrado (exporta lo que se necesite antes de
 quitarle la protección y borrarla). Revisa en la zona que no quede el CNAME de validación del certificado

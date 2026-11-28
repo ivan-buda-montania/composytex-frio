@@ -57,7 +57,27 @@ En cada PR, GitHub Actions corre todo esto (`.github/workflows/ci.yml`). Los tre
 
 ## Desplegar y revertir
 
-**Infraestructura** (S3, CloudFront, certificado, DNS, API de registros): CloudFormation en `infra/`, con
-`infra/deploy.sh plan|apply`. Ver [`infra/README.md`](infra/README.md), que también explica cómo retirarla.
+**Sitio:** cada merge a `main` lo publica solo (`.github/workflows/deploy.yml`):
 
-**Sitio:** el despliegue automático en cada merge a `main` llega en el siguiente PR (Fase 4).
+1. corre todos los checks de CI;
+2. en el ambiente `production` (solo acepta `main`), entra a AWS por OIDC con el rol
+   `composytex-frio-github-deploy`, que solo puede escribir en el bucket del sitio e invalidar su
+   distribución; no hay llaves de AWS en GitHub;
+3. `./deploy.sh`: build, sube a S3 (assets con hash inmutables por un año, HTML `no-cache`), borra lo que
+   ya no existe e invalida CloudFront;
+4. `scripts/smoke-test.sh` revisa el sitio en vivo: página prerenderizada, encabezados de seguridad,
+   http → https, 404, caché de assets y CORS de la API.
+
+Los cambios que solo tocan archivos `.md` no despliegan.
+
+**Revertir el sitio**, de más a menos preferido:
+
+- `git revert` del commit que lo rompió, en un PR; al hacer merge se publica la versión anterior.
+- Sin esperar un PR: en GitHub, _Actions → Deploy → Run workflow_, con `ref` = el commit de `main` que
+  quieres de vuelta (por ejemplo el anterior al problema). Corre los checks y publica ese commit.
+- Sin GitHub: `git checkout <commit> && ./deploy.sh` con el perfil de administrador (`montania`).
+- El bucket tiene versionado (30 días): un archivo suelto se puede restaurar desde la consola de S3.
+
+**Infraestructura** (S3, CloudFront, certificado, DNS, API de registros, rol de despliegue):
+CloudFormation en `infra/`, a mano con `infra/deploy.sh plan|apply`. Ver
+[`infra/README.md`](infra/README.md), que también explica cómo revertir un cambio y cómo retirarla.
