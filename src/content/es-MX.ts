@@ -15,9 +15,11 @@ export const site = {
   themeColor: '#053c86',
 }
 
-// URL of the privacy notice (aviso de privacidad) the consent checkbox links to.
-// PENDING: Composytex has none published yet. Until it is set, the label shows without a link.
-export const privacyNoticeUrl = ''
+// Privacy notice (aviso de privacidad) the consent checkbox links to; prerendered to this path.
+export const privacyNoticeUrl = '/aviso-de-privacidad.html'
+// Date of the current version. Change it whenever the notice text changes: each registration stores it
+// as evidence of what the visitor accepted.
+export const privacyNoticeUpdated = '2026-11-27'
 
 export type SectionId = 'inicio' | 'capacidades' | 'clientes' | 'piloto'
 export type ProductIcon = 'insulina' | 'vacuna' | 'termo' | 'muestra' | 'reactivo' | 'bioinsumo'
@@ -231,6 +233,63 @@ export const content = {
     phoneHref: 'tel:+525664681475',
     city: 'Ciudad de México',
     copyright: '© 2026 Composytex',
+  },
+
+  // Privacy notice (LFPDPPP). Facts confirmed by Composytex on 2026-11-27: legal name, address,
+  // two-year retention, no transfers to third parties, no marketing use.
+  privacy: {
+    title: 'Aviso de privacidad',
+    updatedLabel: 'Última actualización:',
+    back: 'Volver al inicio',
+    sections: [
+      {
+        heading: 'Responsable',
+        paragraphs: [
+          'Composytex SAS de CV («Composytex»), con domicilio en Sur 23 486, Leyes de Reforma 2da Secc, Iztapalapa, 09310 Ciudad de México, CDMX, es responsable del tratamiento de los datos personales que se recaban en frio.composytex.com. Contacto: direccion@composytex.com, +52 56 6468 1475.',
+        ],
+      },
+      {
+        heading: 'Datos que recabamos',
+        paragraphs: [
+          'Tu correo electrónico institucional. Junto con él guardamos la fecha y hora del registro, la sección de la página desde la que te registraste y la constancia de que aceptaste este aviso. No recabamos datos personales sensibles.',
+          'Para evitar abusos, tu dirección IP se procesa en forma de huella irreversible (hash) y se borra automáticamente en un máximo de dos horas.',
+        ],
+      },
+      {
+        heading: 'Finalidad',
+        paragraphs: [
+          'Usamos tus datos únicamente para contactarte y coordinar tu participación y tus envíos en la prueba piloto de cadena fría de Composytex en la Ciudad de México y el Estado de México. No los usamos para enviarte boletines, promociones ni para ninguna otra finalidad.',
+        ],
+      },
+      {
+        heading: 'Con quién los compartimos',
+        paragraphs: [
+          'No transferimos tus datos a terceros. Los almacenan, por cuenta de Composytex, dos proveedores de infraestructura que solo los tratan para prestarnos ese servicio: Amazon Web Services, con servidores en Estados Unidos, y Google Workspace, nuestro correo corporativo.',
+        ],
+      },
+      {
+        heading: 'Conservación',
+        paragraphs: [
+          'Conservamos tus datos durante dos años a partir de tu registro y después los eliminamos.',
+        ],
+      },
+      {
+        heading: 'Tus derechos',
+        paragraphs: [
+          'Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento (derechos ARCO), y revocar tu consentimiento. Para hacerlo, escribe a direccion@composytex.com desde el correo que registraste, con tu nombre y el derecho que quieres ejercer. Si hace falta, te pediremos acreditar tu identidad. Te responderemos en los plazos que establece la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.',
+        ],
+      },
+      {
+        heading: 'Cookies',
+        paragraphs: ['Este sitio no usa cookies ni herramientas de rastreo o analítica.'],
+      },
+      {
+        heading: 'Cambios',
+        paragraphs: [
+          'Publicaremos cualquier cambio a este aviso en esta misma página, con su fecha de actualización.',
+        ],
+      },
+    ],
   },
 
   notFound: {

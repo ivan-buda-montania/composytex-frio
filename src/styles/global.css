@@ -173,7 +173,7 @@ section {
   transform: none;
 }
 
-/* 404 page (rendered without the app bundle, so its styles live here) */
+/* Static pages: 404 and privacy notice (rendered without the app bundle, so their styles live here) */
 .not-found {
   min-height: 100vh;
   display: flex;
@@ -183,13 +183,50 @@ section {
   gap: 28px;
   background: linear-gradient(180deg, var(--white) 0%, var(--soft-2) 100%);
 }
-.not-found .brand svg {
+.not-found .brand svg,
+.legal-header .brand svg {
   height: 34px;
   width: auto;
   aspect-ratio: 533.1/100;
 }
 .not-found h1 {
   font-size: clamp(36px, 4.6vw, 58px);
+}
+
+.legal-header {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.legal-header .brand {
+  display: inline-flex;
+}
+.legal {
+  max-width: 760px;
+  padding-top: 56px;
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.legal h1 {
+  font-size: clamp(34px, 4.2vw, 48px);
+}
+.legal h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.legal p {
+  color: var(--ink-2);
+}
+.legal p + p {
+  margin-top: 10px;
+}
+.legal .legal-updated {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.legal .btn {
+  align-self: flex-start;
 }
 
 @media (max-width: 680px) {

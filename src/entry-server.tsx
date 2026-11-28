@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { App } from './App'
 import { NotFound } from './NotFound'
+import { PrivacyNotice } from './PrivacyNotice'
 
 export { content, site, privacyNoticeUrl } from './content/es-MX'
 
@@ -14,3 +15,5 @@ export const renderApp = () =>
   )
 
 export const renderNotFound = () => renderToString(<NotFound />)
+
+export const renderPrivacyNotice = () => renderToString(<PrivacyNotice />)

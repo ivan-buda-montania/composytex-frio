@@ -42,6 +42,10 @@ font=$(grep -o '/assets/inter-latin-wght-normal-[A-Za-z0-9_-]*\.woff2' "$tmp/hom
 [[ -n $font && $(fetch "$font" font) == 200 && $(header font content-type) == font/woff2 ]] || fail "font not served as font/woff2"
 ok "assets: immutable cache and content types"
 
+[[ $(fetch /aviso-de-privacidad.html privacy) == 200 ]] || fail "privacy notice is not 200"
+grep -q 'Composytex SAS de CV' "$tmp/privacy" || fail "privacy notice has no responsible party"
+ok "privacy notice"
+
 for path in /robots.txt /sitemap.xml /og-image.png /favicon.svg; do
   [[ $(fetch "$path" static) == 200 ]] || fail "$path is not 200"
 done

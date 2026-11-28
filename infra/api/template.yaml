@@ -34,6 +34,8 @@ Parameters:
 
 Resources:
   # Personal data (institutional emails, with consent evidence). Never deleted by a stack operation.
+  # Each item carries expiresAt (registration + 2 years, as the privacy notice promises) and DynamoDB
+  # deletes it on its own once that passes.
   RegistrationsTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
@@ -49,6 +51,9 @@ Resources:
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
       DeletionProtectionEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
 
   # Short-lived counters (hashed client IP + hour); items expire on their own after two hours.
   RateLimitTable:
