@@ -167,7 +167,7 @@ Resources:
         CustomHeadersConfig:
           Items:
             - Header: Permissions-Policy
-              Value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+              Value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
               Override: true
             - Header: Cross-Origin-Opener-Policy
               Value: same-origin
