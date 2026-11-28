@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=e2e",
     "test:visual": "playwright test --project=visual",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "build:api": "esbuild infra/api/src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=infra/api/dist/index.mjs --external:@aws-sdk/* --minify-syntax --legal-comments=none"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -26,6 +27,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1179.0",
+    "@aws-sdk/client-sesv2": "^3.1179.0",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@lhci/cli": "^0.16.1",
@@ -33,11 +36,13 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
+    "@types/aws-lambda": "^8.10.164",
     "@types/node": "^22.20.7",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
