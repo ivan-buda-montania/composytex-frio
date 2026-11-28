@@ -1,0 +1,200 @@
+.grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 56px;
+}
+
+/* Sticky progress rail */
+.rail {
+  position: sticky;
+  top: calc(var(--header-h) + 40px);
+  height: calc(100vh - var(--header-h) - 120px);
+  max-height: 560px;
+  display: flex;
+}
+.track {
+  position: relative;
+  width: 6px;
+  border-radius: 6px;
+  background: var(--line);
+  margin-left: 21px;
+}
+.fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--blue-light), var(--blue));
+}
+.steps {
+  position: absolute;
+  inset: 0 auto 0 -21px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.steps a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+}
+.node {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--line);
+  display: grid;
+  place-items: center;
+  font: 700 16px var(--font-head);
+  color: var(--node-ink);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s,
+    transform 0.3s;
+  flex-shrink: 0;
+}
+.steps li.done .node {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.steps li.active .node {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+  transform: scale(1.08);
+  box-shadow: 0 0 0 6px rgba(31, 99, 224, 0.15);
+}
+.steps li.active a {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* Capability cards */
+.caps {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.cap {
+  min-height: 42vh;
+  display: flex;
+  align-items: center;
+}
+.card {
+  width: 100%;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  padding: 40px;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.cap.active .card {
+  border-color: var(--blue);
+  box-shadow: var(--shadow-lift);
+}
+.art {
+  width: 120px;
+  height: 120px;
+  border-radius: 28px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+}
+.art svg {
+  width: 72px;
+  height: 72px;
+}
+.num {
+  font: 600 14px var(--font-body);
+  letter-spacing: 0.2em;
+  color: var(--blue);
+}
+.cap h3 {
+  font-size: clamp(26px, 2.8vw, 34px);
+  margin: 8px 0 12px;
+}
+.cap p {
+  color: var(--ink-2);
+  font-size: 17px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  background: #eaf2ff;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 20px;
+  }
+  /* The mockup hides the labels; they stay available to screen readers. */
+  .stepLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .track {
+    margin-left: 21px;
+  }
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px;
+  }
+  .art {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+  }
+  .art svg {
+    width: 52px;
+    height: 52px;
+  }
+}
+@media (max-width: 680px) {
+  .cap {
+    min-height: auto;
+    padding: 12px 0;
+  }
+}

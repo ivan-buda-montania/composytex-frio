@@ -1,0 +1,42 @@
+/* Design tokens, copied from the mockup's :root (palette from the Composytex flyer). */
+:root {
+  --navy: #0a2a5e; /* headings and main text */
+  --navy-deep: #071e45;
+  --blue: #1f63e0; /* accent, buttons */
+  --blue-deep: #1650bf; /* hover */
+  --blue-mid: #2a6fea;
+  --blue-light: #5c95f5;
+  --sky: #8db6f5;
+  --ink-2: #3c5a8a; /* secondary text */
+  --steel: #8fa6c9;
+  --pill: #bfd6ff; /* tag borders */
+  --line: #dce6f5; /* card borders */
+  --motif: #e3ecf9; /* background motifs */
+  --soft: #eef4fc;
+  --soft-2: #f5f8fe;
+  --white: #ffffff;
+
+  /* Logo colors */
+  --logo-navy: #053c86;
+  --logo-mid: #0371b1;
+  --logo-cyan: #01a1db;
+
+  /* Not in the mockup: inactive capability-node numbers, darkened from --steel (2.5:1) to reach
+     WCAG AA contrast on white (4.6:1). Approved deviation. */
+  --node-ink: #5b76a1;
+
+  --error: #b42318;
+  --ok: #0b6b3a;
+  --radius: 24px;
+  --shadow: 0 14px 30px rgba(10, 42, 94, 0.07);
+  --shadow-lift: 0 18px 40px rgba(10, 42, 94, 0.12);
+  --header-h: 72px;
+  --font-head: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --header-h: 64px;
+  }
+}

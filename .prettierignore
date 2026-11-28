@@ -1,0 +1,9 @@
+dist
+dist-ssr
+node_modules
+package-lock.json
+design/mockup.html
+test-results
+playwright-report
+.lighthouseci
+tests/visual/output
